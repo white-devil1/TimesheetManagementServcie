@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TimesheetManagement.Application.DTOs;
 using TimesheetManagement.Application.Interfaces;
@@ -38,16 +40,23 @@ namespace TimesheetManagement.Infrastructure.Services
         {
             try
             {
-                var all = await _repository.GetAllAsync();
-                var paged = all.Skip((request.PageNumber - 1) * request.PageSize).Take(request.PageSize);
-                
+                var query = await _repository.GetPagedAsync(request);
+                var total = await query.CountAsync();
+
+                var items = await query
+                    .OrderByDescending(x => x.CreatedAt)
+                    .Skip((request.PageNumber - 1) * request.PageSize)
+                    .Take(request.PageSize)
+                    .ToListAsync();
+
+                var dtos = items.Select(MapToDto).ToList();
+
                 return new PaginationResponseDto<ProjectAllocationDto>
                 {
-                    Items = paged.Select(MapToDto),
-                    TotalItems = all.Count(),
+                    TotalItems = total,
+                    TotalPages = (int)Math.Ceiling(total / (double)request.PageSize),
                     PageNumber = request.PageNumber,
-                    PageSize = request.PageSize,
-                    TotalPages = (int)Math.Ceiling((double)all.Count() / request.PageSize)
+                    Items = dtos
                 };
             }
             catch (Exception ex)

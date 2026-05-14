@@ -63,8 +63,8 @@ namespace TimesheetManagement.Infrastructure.Persistence
                 new Permission { Id = 11, Name = "Timesheet.View", Description = "View personal timesheets", Module = "Timesheet", Action = "View", CreatedAt = DateTime.UtcNow, IsDeleted = false },
                 new Permission { Id = 12, Name = "Timesheet.Submit", Description = "Submit timesheets", Module = "Timesheet", Action = "Submit", CreatedAt = DateTime.UtcNow, IsDeleted = false },
 
-                new Permission { Id = 13, Name = "AttendanceReport.View", Description = "View attendance report", Module = "Reports", Action = "View", CreatedAt = DateTime.UtcNow, IsDeleted = false },
-                new Permission { Id = 14, Name = "ResourceUtilizationReport.View", Description = "View resource utilization report", Module = "Reports", Action = "View", CreatedAt = DateTime.UtcNow, IsDeleted = false }
+                new Permission { Id = 13, Name = "AttendanceReport.View", Description = "View attendance report", Module = "Reports", Action = "Attendance", CreatedAt = DateTime.UtcNow, IsDeleted = false },
+                new Permission { Id = 14, Name = "ResourceUtilizationReport.View", Description = "View resource utilization report", Module = "Reports", Action = "Utilization", CreatedAt = DateTime.UtcNow, IsDeleted = false }
             );
             
             // Optional DB specific configurations like max-length string handling

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -270,16 +270,33 @@ namespace TimesheetManagement.Infrastructure.Services
         {
             try
             {
-                var all = await _repository.GetAllAsync();
-                var paged = all.Skip((request.PageNumber - 1) * request.PageSize).Take(request.PageSize);
+                var projects = await _repository.GetAllAsync();
+                var query = projects.AsQueryable();
+
+                if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    var term = searchTerm.Trim().ToLower();
+                    query = query.Where(p => 
+                        p.ProjectName.ToLower().Contains(term) || 
+                        p.ProjectCode.ToLower().Contains(term) ||
+                        (p.Customer != null && p.Customer.ToLower().Contains(term))
+                    );
+                }
+
+                var totalItems = query.Count();
+                var paged = query
+                    .OrderByDescending(p => p.CreatedAt)
+                    .Skip((request.PageNumber - 1) * request.PageSize)
+                    .Take(request.PageSize)
+                    .ToList();
                 
                 return new PaginationResponseDto<ProjectResponseDto>
                 {
                     Items = paged.Select(MapToDto),
-                    TotalItems = all.Count(),
+                    TotalItems = totalItems,
                     PageNumber = request.PageNumber,
                     PageSize = request.PageSize,
-                    TotalPages = (int)Math.Ceiling((double)all.Count() / request.PageSize)
+                    TotalPages = (int)Math.Ceiling((double)totalItems / request.PageSize)
                 };
             }
             catch (Exception ex)

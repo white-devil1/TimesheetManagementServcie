@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using TimesheetManagement.Application.DTOs;
 using TimesheetManagement.Application.Interfaces.Repositories;
 using TimesheetManagement.Domain.Entities;
 using TimesheetManagement.Infrastructure.Persistence;
@@ -68,7 +69,43 @@ namespace TimesheetManagement.Infrastructure.Repositories
                 throw;
             }
         }
+        public Task<IQueryable<ProjectAllocation>> GetPagedAsync(ProjectAllocationFilterRequestDto filter)
+        {
+            try
+            {
+                var query = _context.Set<ProjectAllocation>()
+                    .Include(x => x.Project)
+                    .Where(x => x.IsActive)
+                    .AsQueryable();
 
+                if (filter.ProjectId.HasValue)
+                    query = query.Where(x => x.ProjectId == filter.ProjectId);
+
+
+                if (filter.EmployeeIds != null && filter.EmployeeIds.Length > 0)
+                    query = query.Where(x => filter.EmployeeIds.Contains(x.EmployeeId));
+
+                if (filter.FromDate.HasValue)
+                    query = query.Where(x => (x.ToDate >= filter.FromDate));
+
+                if (filter.ToDate.HasValue)
+                    query = query.Where(x => x.FromDate <= filter.ToDate);
+
+                if (!string.IsNullOrWhiteSpace(filter.Search))
+                {
+                    var searchTerm = filter.Search.ToUpper();
+                    query = query.Where(x =>
+                        x.Project.ProjectName.ToUpper().Contains(searchTerm));
+                }
+
+                return Task.FromResult(query);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error building paged query for project allocations");
+                throw;
+            }
+        }
         public async Task UpdateAsync(ProjectAllocation allocation)
         {
             try
